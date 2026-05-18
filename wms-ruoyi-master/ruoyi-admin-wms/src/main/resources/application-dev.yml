@@ -1,0 +1,130 @@
+--- # 数据源配置
+spring:
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    # 动态数据源文档 https://www.kancloud.cn/tracy5546/dynamic-datasource/content
+    dynamic:
+      # 性能分析插件(有性能损耗 不建议生产环境使用)
+      p6spy: true
+      # 设置默认的数据源或者数据源组,默认值即为 master
+      primary: master
+      # 严格模式 匹配不到数据源则报错
+      strict: true
+      datasource:
+        # 主库数据源
+        master:
+          type: ${spring.datasource.type}
+          driverClassName: com.mysql.cj.jdbc.Driver
+          # jdbc 所有参数配置参考 https://lionli.blog.csdn.net/article/details/122018562
+          # rewriteBatchedStatements=true 批处理优化 大幅提升批量插入更新删除性能
+          url: jdbc:mysql://localhost:3306/ry_wms?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&autoReconnect=true&rewriteBatchedStatements=true
+          username: root
+          password: RuoYi@123
+        # 从库数据源 (已注释)
+      #        slave:
+      #          lazy: true
+      #          type: ${spring.datasource.type}
+      #          driverClassName: com.mysql.cj.jdbc.Driver
+      #          url: jdbc:mysql://localhost:3306/ry-vue?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&autoReconnect=true&rewriteBatchedStatements=true
+      #          username:
+      #          password:
+      hikari:
+        # 最大连接池数量
+        maxPoolSize: 20
+        # 最小空闲线程数量
+        minIdle: 10
+        # 配置获取连接等待超时的时间
+        connectionTimeout: 30000
+        # 校验超时时间
+        validationTimeout: 5000
+        # 空闲连接存活最大时间，默认10分钟
+        idleTimeout: 600000
+        # 此属性控制池中连接的最长生命周期，值0表示无限生命周期，默认30分钟
+        maxLifetime: 1800000
+        # 多久检查一次连接的活性
+        keepaliveTime: 30000
+
+--- # redis 单机配置 (已保留)
+spring.data:
+  redis:
+    # 地址
+    host: localhost
+    # 端口，默认为6379
+    port: 6379
+    # 数据库索引
+    database: 0
+    # 密码(如没有密码请注释掉)
+    # password:
+    # 连接超时时间
+    timeout: 10s
+    # 是否开启ssl
+    ssl.enabled: false
+
+# --- redis 集群配置 (已注释) ---
+# spring.data:
+#   redis:
+#     cluster:
+#       nodes:
+#         - 192.168.0.100:6379
+#         - 192.168.0.101:6379
+#         - 192.168.0.102:6379
+#     password:
+#     timeout: 10s
+
+redisson:
+  # redis key前缀
+  keyPrefix:
+  # 线程池数量
+  threads: 4
+  # Netty线程池数量
+  nettyThreads: 8
+  # 单节点配置 (单机模式)
+  singleServerConfig:
+    # 客户端名称
+    clientName: ${ruoyi.name}
+    # 最小空闲连接数
+    connectionMinimumIdleSize: 8
+    # 连接池大小
+    connectionPoolSize: 32
+    # 连接空闲超时，单位：毫秒
+    idleConnectionTimeout: 10000
+    # 命令等待超时，单位：毫秒
+    timeout: 3000
+    # 发布和订阅连接池大小
+    subscriptionConnectionPoolSize: 50
+  # 集群配置 (已注释)
+#  clusterServersConfig:
+#    clientName: ${ruoyi.name}
+#    scanInterval: 1000
+#    masterConnectionPoolSize: 32
+#    slaveConnectionPoolSize: 32
+#    timeout: 3000
+
+--- # mail 邮件发送 (保持原样)
+#mail:
+#  enabled: false
+#  host: smtp.163.com
+#  port: 465
+#  auth: true
+#  from: xxx@163.com
+#  user: xxx@163.com
+#  pass: xxxxxxxxxx
+#  starttlsEnable: true
+#  sslEnable: true
+#  timeout: 0
+#  connectionTimeout: 0
+#
+#--- # sms 短信 (保持原样)
+#sms:
+#  alibaba:
+#    requestUrl: dysmsapi.aliyuncs.com
+#    accessKeyId: xxxxxxx
+#    accessKeySecret: xxxxxxx
+#    signature: 测试
+#  tencent:
+#    requestUrl: sms.tencentcloudapi.com
+#    accessKeyId: xxxxxxx
+#    accessKeySecret: xxxxxxx
+#    signature: 测试
+#    sdkAppId: appid
+#    territory: ap-guangzhou
